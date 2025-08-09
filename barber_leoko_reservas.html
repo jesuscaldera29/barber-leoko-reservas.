@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Barber Leoko — Reservas</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <link rel="manifest" id="manifest-link" />
+  <link rel="icon" id="favicon" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white shadow p-4 flex justify-between items-center">
+    <h1 class="text-lg font-bold flex items-center gap-2">
+      <span class="bg-sky-500 text-white px-2 py-1 rounded">BL</span>
+      Barber Leoko
+    </h1>
+    <button id="installBtn" class="hidden px-3 py-1 bg-sky-600 text-white rounded-full text-sm">
+      Instalar
+    </button>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-grow p-4 max-w-lg mx-auto">
+    <div class="bg-white p-6 rounded-2xl shadow">
+      <h2 class="text-xl font-semibold mb-4">Reserva tu cita</h2>
+      <form id="reservaForm" class="grid gap-4">
+        <div>
+          <label class="text-sm">Nombre y Apellido</label>
+          <input required id="nombre" class="w-full border rounded px-3 py-2 mt-1" placeholder="Tu nombre completo" />
+        </div>
+        <div>
+          <label class="text-sm">Número de WhatsApp</label>
+          <input required id="telefono" class="w-full border rounded px-3 py-2 mt-1" placeholder="3001234567" />
+        </div>
+        <div>
+          <label class="text-sm">Servicio</label>
+          <select required id="servicio" class="w-full border rounded px-3 py-2 mt-1"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm">Fecha</label>
+            <input type="date" required id="fecha" class="w-full border rounded px-3 py-2 mt-1" />
+          </div>
+          <div>
+            <label class="text-sm">Hora</label>
+            <input type="time" required id="hora" class="w-full border rounded px-3 py-2 mt-1" />
+          </div>
+        </div>
+        <div>
+          <label class="text-sm">Notas (opcional)</label>
+          <textarea id="notas" class="w-full border rounded px-3 py-2 mt-1" placeholder="Detalles de tu corte"></textarea>
+        </div>
+        <button type="submit" class="bg-sky-600 text-white py-2 rounded-xl hover:bg-sky-700">
+          Reservar en WhatsApp
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // Servicios iniciales (puedes reemplazarlo con fetch('servicios.json'))
+    const servicios = [
+      { nombre: "Corte Clásico", precio: 7000 },
+      { nombre: "Corte + Barba", precio: 12000 },
+      { nombre: "Barba perfilada", precio: 8000 }
+    ];
+
+    const servicioSelect = document.getElementById('servicio');
+    servicios.forEach(s => {
+      const option = document.createElement('option');
+      option.value = `${s.nombre} — $${s.precio.toLocaleString()}`;
+      option.textContent = `${s.nombre} — $${s.precio.toLocaleString()}`;
+      servicioSelect.appendChild(option);
+    });
+
+    // Enviar a WhatsApp
+    document.getElementById('reservaForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+      const servicio = document.getElementById('servicio').value;
+      const fecha = document.getElementById('fecha').value;
+      const hora = document.getElementById('hora').value;
+      const notas = document.getElementById('notas').value.trim();
+
+      const mensaje = `Hola, soy ${nombre}, quiero reservar el servicio ${servicio} para el ${fecha} a las ${hora}.
+Mi número: ${telefono}
+Notas: ${notas || 'Sin notas'}`;
+
+      const telefonoBarberia = "573001234567"; // Cambia por el número real
+      const url = `https://wa.me/${telefonoBarberia}?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, '_blank');
+    });
+
+    // Manifest y favicon dinámicos
+    function svgIcon(size=192) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'>
+        <rect width='100%' height='100%' rx='38' ry='38' fill='#0ea5e9'/>
+        <text x='50%' y='54%' font-family='Arial' font-size='${size*0.45}' text-anchor='middle' fill='white' font-weight='700'>BL</text>
+      </svg>`;
+      return 'data:image/svg+xml;base64,' + btoa(svg);
+    }
+    const manifest = {
+      name: "Barber Leoko — Reservas",
+      short_name: "Reservas BL",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0ea5e9",
+      theme_color: "#0ea5e9",
+      icons: [
+        { src: svgIcon(192), sizes: "192x192", type: "image/svg+xml" },
+        { src: svgIcon(512), sizes: "512x512", type: "image/svg+xml" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+    document.getElementById('favicon').href = svgIcon(64);
+
+    // Service worker embebido
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE = 'bl-reservas-v1';
+        const ASSETS = ['./'];
+        self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
+        self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+      `;
+      const blob = new Blob([swCode], { type: 'text/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob));
+    }
+
+    // Botón instalar
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      btn.classList.remove('hidden');
+      btn.onclick = async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+      };
+    });
+  </script>
+
+</body>
+</html>
