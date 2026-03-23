@@ -2,148 +2,150 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Barber Leoko — Reservas</title>
-  <meta name="theme-color" content="#0ea5e9" />
-  <link rel="manifest" id="manifest-link" />
-  <link rel="icon" id="favicon" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Generador IA de Sensibilidad Free Fire</title>
+  <meta
+    name="description"
+    content="Herramienta web local para generar una configuración recomendada de sensibilidad en Free Fire según tu dispositivo y estilo de juego."
+  />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col">
+<body>
+  <div class="background-glow background-glow--top"></div>
+  <div class="background-glow background-glow--bottom"></div>
 
-  <!-- Header -->
-  <header class="bg-white shadow p-4 flex justify-between items-center">
-    <h1 class="text-lg font-bold flex items-center gap-2">
-      <span class="bg-sky-500 text-white px-2 py-1 rounded">BL</span>
-      Barber Leoko
-    </h1>
-    <button id="installBtn" class="hidden px-3 py-1 bg-sky-600 text-white rounded-full text-sm">
-      Instalar
-    </button>
-  </header>
+  <main class="app-shell">
+    <section class="hero-card">
+      <p class="eyebrow">Herramienta offline · IA simulada</p>
+      <h1>Generador IA de Sensibilidad Free Fire</h1>
+      <p class="hero-text">
+        Ajusta una recomendación personalizada con base en tu celular, tu estilo y tu nivel.
+        Diseñado para funcionar localmente, rápido y optimizado para móvil.
+      </p>
+      <div class="hero-tags">
+        <span>Oscuro</span>
+        <span>Responsive</span>
+        <span>Sin dependencias</span>
+      </div>
+    </section>
 
-  <!-- Main -->
-  <main class="flex-grow p-4 max-w-lg mx-auto">
-    <div class="bg-white p-6 rounded-2xl shadow">
-      <h2 class="text-xl font-semibold mb-4">Reserva tu cita</h2>
-      <form id="reservaForm" class="grid gap-4">
-        <div>
-          <label class="text-sm">Nombre y Apellido</label>
-          <input required id="nombre" class="w-full border rounded px-3 py-2 mt-1" placeholder="Tu nombre completo" />
+    <div class="content-grid">
+      <section class="panel form-panel">
+        <div class="panel-heading">
+          <h2>Datos del jugador</h2>
+          <p>Completa el formulario para calcular una sensibilidad recomendada.</p>
         </div>
-        <div>
-          <label class="text-sm">Número de WhatsApp</label>
-          <input required id="telefono" class="w-full border rounded px-3 py-2 mt-1" placeholder="3001234567" />
-        </div>
-        <div>
-          <label class="text-sm">Servicio</label>
-          <select required id="servicio" class="w-full border rounded px-3 py-2 mt-1"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="text-sm">Fecha</label>
-            <input type="date" required id="fecha" class="w-full border rounded px-3 py-2 mt-1" />
+
+        <form id="generator-form" novalidate>
+          <div class="field-grid">
+            <label class="field">
+              <span>Marca del celular</span>
+              <input type="text" id="brand" name="brand" placeholder="Ej. Samsung" maxlength="30" />
+            </label>
+
+            <label class="field">
+              <span>Modelo</span>
+              <input type="text" id="model" name="model" placeholder="Ej. Galaxy A54" maxlength="40" />
+            </label>
+
+            <label class="field">
+              <span>RAM (GB)</span>
+              <input type="number" id="ram" name="ram" placeholder="Ej. 8" min="2" max="24" step="1" />
+            </label>
+
+            <label class="field">
+              <span>DPI</span>
+              <input type="number" id="dpi" name="dpi" placeholder="Ej. 480" min="120" max="960" step="1" />
+            </label>
+
+            <label class="field">
+              <span>Tamaño del botón de disparo (%)</span>
+              <input type="number" id="fireButton" name="fireButton" placeholder="Ej. 52" min="10" max="100" step="1" />
+            </label>
+
+            <label class="field">
+              <span>Estilo de juego</span>
+              <select id="playStyle" name="playStyle">
+                <option value="">Selecciona una opción</option>
+                <option value="preciso">Preciso</option>
+                <option value="agresivo">Agresivo</option>
+                <option value="equilibrado">Equilibrado</option>
+              </select>
+            </label>
+
+            <label class="field field--full">
+              <span>Nivel del jugador</span>
+              <select id="playerLevel" name="playerLevel">
+                <option value="">Selecciona una opción</option>
+                <option value="principiante">Principiante</option>
+                <option value="intermedio">Intermedio</option>
+                <option value="avanzado">Avanzado</option>
+              </select>
+            </label>
           </div>
-          <div>
-            <label class="text-sm">Hora</label>
-            <input type="time" required id="hora" class="w-full border rounded px-3 py-2 mt-1" />
+
+          <div id="form-message" class="message" aria-live="polite"></div>
+
+          <div class="action-row">
+            <button type="submit" class="btn btn--primary">Generar configuración</button>
+            <button type="button" id="reset-button" class="btn btn--ghost">Reiniciar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="panel-heading">
+          <h2>Resultado recomendado</h2>
+          <p>Tu configuración se guarda automáticamente en este navegador.</p>
+        </div>
+
+        <div id="result-empty" class="result-empty">
+          <div class="crosshair"></div>
+          <h3>Aún no hay cálculo</h3>
+          <p>Genera una configuración para ver los valores de sensibilidad sugeridos.</p>
+        </div>
+
+        <div id="result-card" class="result-card hidden" aria-live="polite">
+          <div class="result-summary">
+            <div>
+              <p class="result-label">Perfil analizado</p>
+              <h3 id="result-device">—</h3>
+            </div>
+            <span id="result-badge" class="result-badge">Listo</span>
+          </div>
+
+          <div class="sensitivity-grid" id="sensitivity-grid"></div>
+
+          <div class="explanation-box">
+            <h4>¿Por qué estos valores?</h4>
+            <p id="result-explanation"></p>
+          </div>
+
+          <div class="copy-box">
+            <button type="button" id="copy-button" class="btn btn--secondary">Copiar configuración</button>
+            <div id="copy-message" class="helper-text" aria-live="polite"></div>
           </div>
         </div>
-        <div>
-          <label class="text-sm">Notas (opcional)</label>
-          <textarea id="notas" class="w-full border rounded px-3 py-2 mt-1" placeholder="Detalles de tu corte"></textarea>
-        </div>
-        <button type="submit" class="bg-sky-600 text-white py-2 rounded-xl hover:bg-sky-700">
-          Reservar en WhatsApp
-        </button>
-      </form>
+      </section>
     </div>
+
+    <section class="panel manual-panel">
+      <div class="panel-heading">
+        <h2>Cómo editar manualmente los rangos</h2>
+        <p>Si quieres personalizar la lógica del generador, hazlo desde el archivo JavaScript.</p>
+      </div>
+
+      <ol class="manual-list">
+        <li>Abre el archivo <code>script.js</code> en cualquier editor de texto.</li>
+        <li>Busca el objeto <code>SENSITIVITY_LIMITS</code>; ahí están los mínimos y máximos de cada mira.</li>
+        <li>Si quieres cambiar cómo influye el estilo, revisa <code>STYLE_OFFSETS</code>.</li>
+        <li>Si quieres modificar el impacto del nivel del jugador, edita <code>LEVEL_OFFSETS</code>.</li>
+        <li>Guarda los cambios y recarga la página para aplicar los nuevos rangos.</li>
+      </ol>
+    </section>
   </main>
 
-  <script>
-    // Servicios iniciales (puedes reemplazarlo con fetch('servicios.json'))
-    const servicios = [
-      { nombre: "Corte Clásico", precio: 7000 },
-      { nombre: "Corte + Barba", precio: 12000 },
-      { nombre: "Barba perfilada", precio: 8000 }
-    ];
-
-    const servicioSelect = document.getElementById('servicio');
-    servicios.forEach(s => {
-      const option = document.createElement('option');
-      option.value = `${s.nombre} — $${s.precio.toLocaleString()}`;
-      option.textContent = `${s.nombre} — $${s.precio.toLocaleString()}`;
-      servicioSelect.appendChild(option);
-    });
-
-    // Enviar a WhatsApp
-    document.getElementById('reservaForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const nombre = document.getElementById('nombre').value.trim();
-      const telefono = document.getElementById('telefono').value.trim();
-      const servicio = document.getElementById('servicio').value;
-      const fecha = document.getElementById('fecha').value;
-      const hora = document.getElementById('hora').value;
-      const notas = document.getElementById('notas').value.trim();
-
-      const mensaje = `Hola, soy ${nombre}, quiero reservar el servicio ${servicio} para el ${fecha} a las ${hora}.
-Mi número: ${telefono}
-Notas: ${notas || 'Sin notas'}`;
-
-      const telefonoBarberia = "573001234567"; // Cambia por el número real
-      const url = `https://wa.me/${telefonoBarberia}?text=${encodeURIComponent(mensaje)}`;
-      window.open(url, '_blank');
-    });
-
-    // Manifest y favicon dinámicos
-    function svgIcon(size=192) {
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'>
-        <rect width='100%' height='100%' rx='38' ry='38' fill='#0ea5e9'/>
-        <text x='50%' y='54%' font-family='Arial' font-size='${size*0.45}' text-anchor='middle' fill='white' font-weight='700'>BL</text>
-      </svg>`;
-      return 'data:image/svg+xml;base64,' + btoa(svg);
-    }
-    const manifest = {
-      name: "Barber Leoko — Reservas",
-      short_name: "Reservas BL",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#0ea5e9",
-      theme_color: "#0ea5e9",
-      icons: [
-        { src: svgIcon(192), sizes: "192x192", type: "image/svg+xml" },
-        { src: svgIcon(512), sizes: "512x512", type: "image/svg+xml" }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    document.getElementById('manifest-link').href = URL.createObjectURL(blob);
-    document.getElementById('favicon').href = svgIcon(64);
-
-    // Service worker embebido
-    if ('serviceWorker' in navigator) {
-      const swCode = `
-        const CACHE = 'bl-reservas-v1';
-        const ASSETS = ['./'];
-        self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
-        self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
-      `;
-      const blob = new Blob([swCode], { type: 'text/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(blob));
-    }
-
-    // Botón instalar
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('installBtn');
-      btn.classList.remove('hidden');
-      btn.onclick = async () => {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-      };
-    });
-  </script>
-
+  <script src="script.js"></script>
 </body>
 </html>
